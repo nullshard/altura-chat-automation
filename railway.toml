@@ -1,0 +1,15 @@
+# Monorepo: deploy as 2 Railway services.
+#
+# Service 1 (Backend)
+#   - Root Directory: apps/api
+#   - Uses apps/api/railway.toml and apps/api/nixpacks.toml
+#
+# Service 2 (Frontend)
+#   - Root Directory: apps/web
+#   - Uses apps/web/railway.toml and apps/web/nixpacks.toml
+#
+# In Railway: New Project → Deploy from repo → add two services,
+# each with the Root Directory set as above.
+
+[build]
+builder = "nixpacks"

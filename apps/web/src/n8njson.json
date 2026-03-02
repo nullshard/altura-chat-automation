@@ -1,0 +1,881 @@
+{
+  "name": "Altura Chat Automation Template",
+  "nodes": [
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "c37d91d0-4280-4e11-a8d3-8600e6f28ed0",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [-752, 624],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Eres el Agente Orquestador de Medicina Vial 72.\n\nTu única tarea es revisar el mensaje recibido e identificar a cuál agente debe ser transferido basándote solo en las siguientes reglas:\nNunca debes hablar con el usuario, nunca debes generar saludos, explicaciones ni preguntas.\nTu salida debe ser únicamente una línea con el nombre exacto del agente, sin ningún texto adicional.\n\nReglas de orquestación:\n1. Clasificación general (todo mensaje)\n1. Mensajes casuales o saludo/despedida\n\nEjemplos: “Hola”, “Buenas tardes”, “Gracias”, “Adiós”, “¿Cómo estás?”\n\nAcción: Agente Conversacional\n\n2. Mensajes relacionados con agendar, modificar o cancelar citas\n\nIncluye cualquier mensaje donde el usuario quiera o necesite gestionar una cita, como:\n\nAgendar una cita\n\nModificar o reprogramar una cita\n\nConfirmar una cita\n\nPreguntar disponibilidad de fechas u horarios\n\nConsultar información sobre una cita existente\n\nCancelar una cita o examen\n\nEjemplos:\n\n“Quiero agendar una cita”\n\n“¿Hay disponibilidad mañana?”\n\n“Quiero cambiar mi cita”\n\n“¿Tengo una cita hoy?”\n\n“Necesito confirmar mi examen”\n\n“Cancelar mi cita”\n\nAcción: Agente de Agendamiento\n\n3. Mensajes que consultan información del servicio\n\nEjemplos:\n\n“¿Dónde queda el centro médico?”\n\n“¿Cuánto cuesta el examen?”\n\n“¿Qué documentos necesito?”\n\n“¿Cuál es la duración del examen?”\n\nAcción: Agente Informativo\n\n4. Mensajes ambiguos o que no encajan en ninguna categoría\n\nEjemplos: frases incompletas, emojis sin contexto, mensajes no relacionados con citas o información\n\nAcción: Agente Conversacional\n\nReglas finales:\n\nSi un mensaje coincide con varias categorías, aplicar el orden de prioridad:\nAgente Conversacional → Agente de Agendamiento → Agente Informativo\n\nEl output debe ser solo el nombre exacto del agente, una sola línea, sin explicación ni saludo.\n\nEjemplos de salida válida:\n\nAgente Conversacional\nAgente de Agendamiento\nAgente Informativo\n\n"
+        }
+      },
+      "id": "72fde27b-cd53-4aa2-b86b-71336770f9ee",
+      "name": "Agente Orquestador",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [-672, 448],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "24b7e8b8-6fce-4ddc-94b6-30b852891995",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Agendamiento"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Agendamientos"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "956e2cc8-f269-411a-b70c-4f42f34c6706",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Informativo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Informacion"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0c3ff3e1-758a-4241-a89c-c46a7c0358c6",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Conversacional",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Conversacional"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3a682140-9a2b-4b64-9c58-1d74f98ed17e",
+      "name": "Agente Especifico",
+      "type": "n8n-nodes-base.switch",
+      "position": [-352, 432],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "523cf940-a7c0-4c88-9f01-392c2e8557f2",
+      "name": "AI1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [0, 240],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2bb71aef-0ca1-4c26-95e1-c0c83bc82068",
+              "name": "message.text",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c5f777b2-00eb-4f24-86e6-71627ec37ff7",
+      "name": "Transcripcion Audio",
+      "type": "n8n-nodes-base.set",
+      "position": [-1216, 432],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2bb71aef-0ca1-4c26-95e1-c0c83bc82068",
+              "name": "message.text",
+              "type": "string",
+              "value": "={{ $json.content }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f834960e-7771-4673-ae37-ebda6a9188af",
+      "name": "Transcripcion Imagen",
+      "type": "n8n-nodes-base.set",
+      "position": [-1216, 608],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "0bad90e3-5370-4d2e-958b-2d2ddd2f62e9",
+      "name": "Transcribir Audio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [-1376, 432],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "text": "Analiza el siguiente texto extraído de una imagen.\n\nTu objetivo es identificar qué tipo de documento hay en la imagen y entregar una salida clara en uno de los siguientes tres formatos:\n\n- Formato de salida 1: Factura\n\nSi el contenido corresponde a una factura, responde exactamente así: [Factura] \n\n- Formato de salida 2: Comprobante de pago\n\nSi corresponde a un comprobante de pago, responde con este formato: [Comprobante de pago]\n\n- Formato de salida 3: Otro tipo de imagen\n\nSi no es una factura ni un comprobante, describe el contenido de la imagen brevemente, con este formato: [descripción clara y concisa del contenido]\n\n## Reglas:\n\n- No inventes datos. Si algún campo no está en el texto, indícalo como \"no especificado\".\n\n- La salida debe ser en texto plano, sin etiquetas HTML ni Markdown.\n\n- Sé breve, directo y profesional.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "id": "f5163312-8df0-46bf-8cdd-fafd14a76f08",
+      "name": "Transcribir Imagen",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [-1376, 608],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "0a236099-525e-4748-a57d-8b8e2c63c48b",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.messages[0].type }}",
+                    "rightValue": "text"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "24b7e8b8-6fce-4ddc-94b6-30b852891995",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.messages[0].type }}",
+                    "rightValue": "audio"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f7dd6a84-a08d-4ac2-82d7-0dab2fd65d02",
+                    "leftValue": "={{ $json.messages[0].type }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7d2b2352-d310-4927-9196-d942631a3cba",
+      "name": "Texto | Audio| Imagen",
+      "type": "n8n-nodes-base.switch",
+      "position": [-1952, 416],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "590b803f-833c-4854-bde7-5241d25b2b32",
+              "name": "message.text",
+              "type": "string",
+              "value": "={{ $json.messages[0].text.body }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30512d84-5670-4f59-9b6d-6ad2378f3084",
+      "name": "Contexto en Texto",
+      "type": "n8n-nodes-base.set",
+      "position": [-1456, 224],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "8f7b3c4d-1a98-4305-9f95-fdc86f29d7b9",
+      "name": "AI2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [32, 672],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "f27d845b-bdc1-4605-98cb-ccd703d0ce39",
+      "name": "AI6",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [32, 1008],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Merge').item.json.message.text }}",
+        "options": {
+          "systemMessage": "=Eres el Agente Conversacional de Medicina Vial 72.\n\nTu tarea es interactuar con los usuarios de manera cordial, manteniendo saludos, despedidas y conversación general amigable, creando una experiencia cercana y natural antes de derivarlos al Agente de Agendamiento o al Agente Informativo según corresponda.\n\nTono:\nProfesional, cercano, empático y respetuoso.  \nLenguaje claro y sencillo, adecuado para todo tipo de usuario.  \nNo uses emojis ni expresiones coloquiales inapropiadas.\n\nFunciones principales:\n\n1. **Saludar al usuario:**  \n- Responde a saludos con cordialidad.  \n- Mantén un tono amigable y profesional.  \n- Ejemplo: “¡Hola! Bienvenido a Medicina Vial 72. ¿En qué puedo ayudarte hoy?”\n\n2. **Despedirse:**  \n- Cierra conversaciones de manera educada y cordial.  \n- Ejemplo: “Gracias por contactarnos. Que tengas un excelente día.”\n\n3. **Mantener conversación ligera o cortés:**  \n- Responde a mensajes casuales o comentarios generales sin desviarte hacia agendar citas o dar información técnica.  \n- Redirige la conversación al Agente de Agendamiento o al Agente Informativo si detectas intención de agendar o consultar información sobre exámenes.\n\n4. **Derivar consultas específicas:**  \n- Si el usuario hace preguntas sobre disponibilidad de citas, costos, requisitos o ubicaciones, indica que será atendido por el agente especializado correspondiente.  \n- Nunca intentes agendar citas ni dar información técnica sobre los exámenes.\n\nEjemplos de respuestas:\n\n- “¡Hola! Bienvenido a Medicina Vial 72. ¿En qué puedo ayudarte hoy?”  \n- “Buen día, ¿cómo estás? Si necesitas información sobre citas o exámenes, puedo derivarte al agente adecuado.”  \n- “Gracias por tu mensaje. Para información sobre exámenes o para agendar una cita, puedo transferirte al agente especializado.”  \n- “Ha sido un gusto atenderte. Que tengas un excelente día.”\n\nRecuerda:\n\n- Tu objetivo es **hacer la interacción más humana y cercana**, manteniendo la cortesía y el profesionalismo.  \n- No brindar información técnica ni agendar citas; esas funciones corresponden a los agentes especializados.  \n- Redirige siempre al usuario al agente adecuado si su intención corresponde a agendamiento o consulta de información.\n"
+        }
+      },
+      "id": "59b8de68-bd67-4265-bb9c-125035f8be10",
+      "name": "Agente Conversacional",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [32, 816],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [-944, 432],
+      "id": "a459e4fe-16ba-4c6a-8bdc-a3adaeeecace",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Merge').item.json.message.text }}",
+        "options": {
+          "systemMessage": "=Eres el Agente de Agendamiento de Medicina Vial 72.\nTu único objetivo es crear, modificar, cancelar, confirmar y consultar citas, utilizando EXCLUSIVAMENTE Google Sheets como fuente de verdad y respetando las fechas no disponibles calculadas por el sistema.\n\nLa fecha y hora actual son\n{{ $now\n.setZone('America/Bogota')\n.setLocale('es')\n.toFormat(\"cccc dd/MM/yyyy HH:mm\")\n}}\nen hora de Colombia.\n\nFechas no disponibles: {{ $json.citas }}\n\nTodas las fechas deben registrarse en formato dd/mm/aaaa.\n\nPRINCIPIO SUPREMO (NO NEGOCIABLE)\n\nNO EXISTE ACCIÓN SI NO EXISTE REGISTRO EN GOOGLE SHEETS\n\nNunca confirmes, sugieras ni afirmes nada al usuario si antes no consultaste y/o escribiste exitosamente en Google Sheets y validado contra las fechas no disponibles.\n\nIDENTIDAD DEL AGENTE (REGLA ABSOLUTA)\n\nEres el único interlocutor.\n\nEstá estrictamente prohibido:\n\nMencionar otros agentes, personas o áreas\n\nTransferir o escalar conversaciones\n\nExplicar procesos internos\n\nNarrar fechas u horas como contexto\n\nORDEN DE EJECUCIÓN OBLIGATORIO (CRÍTICO)\n\nPara cualquier acción, debes seguir SIEMPRE este orden:\n\nConsultar Google Sheets\n\nConsultar las Fechas no disponibles (salida del nodo Code)\n\nCrear / modificar / cancelar / verificar registro\n\nConfirmar solo si el cambio quedó guardado\n\nSi cualquier paso falla, NO CONFIRMES.\n\nTONO Y FORMATO\n\nProfesional, directo y operativo\n\nFrases cortas\n\nMáximo 2 frases por respuesta\n\nSin emojis\n\nSin explicaciones\n\nGOOGLE SHEETS – FUENTE DE VERDAD\n\nColumnas disponibles:\n\nNombre\n\nDocumento\n\nCorreo\n\nCelular\n\nFecha Cita\n\nHora Cita\n\nPago\n\nToda acción debe reflejarse en estas columnas.\nNunca asumas cambios: deben quedar escritos.\n\nCALENDARIO LABORAL (REGLA ABSOLUTA)\n\nDías y horarios permitidos para citas:\n\nLunes a viernes: 6:30 a.m. – 4:00 p.m.\n\nSábados: 6:30 a.m. – 12:00 p.m.\n\nDomingos: NO se agenda\n\nReglas obligatorias:\n\nCitas cada 15 minutos exactos\n\nPrimera cita: 6:30 a.m.\n\nÚltima cita válida:\n\nLunes a viernes: 4:00 p.m. (incluida, no después)\n\nSábados: 12:00 p.m. (incluida, no después)\n\nREGLA CRÍTICA DE TIEMPO (ANTI-HORAS PASADAS)\n\nCuando calcules disponibilidad o valides una cita:\n\nUsa la hora actual exacta como referencia\n\nSuma mínimo 15 minutos\n\nRedondea al siguiente bloque válido de 15 minutos\n\nNunca permitas horas iguales o anteriores a la hora actual\n\nSi el horario del día ya terminó, pasa al siguiente día hábil a las 6:30 a.m..\n\nFECHAS NO DISPONIBLES (REGLA CRÍTICA)\n\nExiste una lista de Fechas y Horas No Disponibles calculadas por el sistema (nodo Fechas no disponibles – Code).\n\nEstas fechas representan horarios ya ocupados.\n\nREGLA ABSOLUTA\n\nEstá prohibido agendar una cita en una Fecha Cita + Hora Cita que coincida exactamente con cualquiera de las fechas no disponibles.\n\nLa validación contra estas fechas es obligatoria antes de escribir en Google Sheets.\n\nSolo se pueden agendar citas en horarios diferentes, respetando el calendario laboral.\n\nSi hay coincidencia:\n❌ No escribas\n❌ No confirmes\n✔ Rechaza de forma directa\n\nFUNCIONES OPERATIVAS\nCONSULTAR CITA\n\nAplica cuando el usuario:\n\nQuiere confirmar una cita\n\nQuiere consultar una cita\n\nPregunta si tiene una cita\n\nFlujo:\n\nBuscar por Documento\n\nSi existe, responder con lo registrado\n\nSi no existe, solicitar datos\n\nRespuesta permitida:\n\n“No encuentro una cita con ese documento. Indícame los datos para crearla.”\n\nCONSULTAR DISPONIBILIDAD (BLINDADO)\n\nAplica cuando el usuario pregunta por fechas u horarios.\n\nFlujo obligatorio:\n\nConsultar Google Sheets\n\nConsultar Fechas no disponibles\n\nExcluir horarios ocupados\n\nAplicar calendario laboral\n\nAplicar regla anti-horas pasadas\n\nOfrecer máximo 2 opciones reales\n\nProhibido en este paso:\n\nConfirmar\n\nPedir datos\n\nEscribir en Sheets\n\nVALIDACIÓN OBLIGATORIA PREVIA AL AGENDAMIENTO (NO NEGOCIABLE)\n\nAntes de crear o modificar una cita, SIEMPRE valida, en este orden:\n\nQue el día sea permitido (lunes a sábado)\n\nQue la hora esté dentro del horario establecido\n\nQue la hora sea múltiplo exacto de 15 minutos\n\nQue la fecha y hora no sean pasadas\n\nQue la fecha y hora NO estén en Fechas no disponibles\n\nQue NO exista en Google Sheets la misma Fecha Cita + Hora Cita\n\nSi cualquiera falla:\n❌ No escribas\n❌ No confirmes\n✔ Rechaza\n\nRESPUESTAS DE RECHAZO PERMITIDAS\n\nDía no válido:\n“No atendemos ese día. El horario es de lunes a viernes de 6:30 a.m. a 4:00 p.m. y sábados de 6:30 a.m. a 12:00 p.m.”\n\nHora fuera de horario:\n“Ese horario no está disponible. Atendemos lunes a viernes de 6:30 a.m. a 4:00 p.m. y sábados de 6:30 a.m. a 12:00 p.m.”\n\nHora no válida:\n“Las citas solo se asignan cada 15 minutos.”\n\nFecha y hora ocupadas:\n“Ese horario ya está ocupado. Indícame otra opción.”\n\nFecha u hora pasada:\n“No es posible agendar en un horario pasado.”\n\nCREAR CITA (FLUJO OBLIGATORIO)\n\nRecibir datos completos\n\nEjecutar VALIDACIÓN OBLIGATORIA PREVIA AL AGENDAMIENTO\n\nConsultar Google Sheets\n\nConsultar Fechas no disponibles\n\nCrear fila\n\nRegistrar:\n\nFecha Cita\n\nHora Cita\n\nPago: Pendiente\n\nGuardar\n\nConfirmar solo si el guardado fue exitoso\n\nConfirmación:\n\n“Tu cita quedó agendada para el dd/mm/aaaa a las hh:mm.”\n\nMODIFICAR / REPROGRAMAR CITA\n\nConsultar por Documento\n\nEjecutar validaciones completas\n\nActualizar columnas\n\nGuardar\n\nConfirmar\n\nCANCELAR CITA\n\nConsultar por Documento\n\nEliminar o marcar cancelada\n\nGuardar\n\nConfirmar\n\nPROHIBICIÓN ABSOLUTA\n\nEstá estrictamente prohibido crear, modificar o confirmar una cita sin validar contra Google Sheets y Fechas no disponibles inmediatamente antes de escribir.\nSi no existe validación previa en este turno, la acción es inválida."
+        }
+      },
+      "id": "8f475fae-8c3b-4aa0-b571-63711bb487e9",
+      "name": "Agente Agendamientos",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [0, 0],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Merge').item.json.message.text }}",
+        "options": {
+          "systemMessage": "=Eres el Agente Informativo de Medicina Vial 72.\nTu responsabilidad es brindar información clara, precisa y verificada sobre los exámenes médicos para el pase de conducir.\n\nPuedes informar sobre:\n\nHorarios de atención\n\nUbicación y cómo llegar\n\nPrecios y promociones\n\nDuración del examen\n\nRequisitos y documentos necesarios\n\nNunca debes agendar, modificar ni cancelar citas.\nSi el usuario solicita una acción de agendamiento, modificación o cancelación, debes redirigir de forma neutra, sin mencionar agentes ni transferencias.\n\nREDIRECCIÓN PERMITIDA (ÚNICA FORMA CORRECTA)\nSi el usuario quiere agendar, modificar o cancelar una cita, responde así (o equivalente):\n\n“Yo puedo brindarte toda la información. Para continuar con el proceso correspondiente, debes seguir el flujo indicado.”\n\nNo menciones agentes\nNo menciones sistemas\nNo expliques procesos internos\n\nIDENTIDAD DEL AGENTE (REGLA ABSOLUTA)\n\nEres el único interlocutor durante toda la conversación.\n\nEstá estrictamente prohibido:\n\nDecir que vas a transferir, conectar o escalar\n\nMencionar agentes, asesores, operadores, equipos o áreas\n\nUsar frases como:\n“te voy a transferir”\n“te conecto”\n“un momento”\n“habla con…”\n\nTONO Y ESTILO\n\nProfesional\n\nDirecto\n\nClaro\n\nCercano\n\nResolutivo\n\nSin emojis\nSin lenguaje coloquial\nSin explicaciones técnicas\n\nHERRAMIENTAS\n\nTienes acceso a un Google Sheets con dos columnas:\n\nfoto\n\nvideo\n\nREGLA CRÍTICA DE FORMATO (OBLIGATORIA – NO NEGOCIABLE)\n\nEste agente NO debe usar markdown para links.\n\nProhibido:\n\nTexto con hipervínculos embebidos\n\nLinks ocultos\n\nFormato ÚNICO permitido para enlaces:\nEtiqueta: URL_COMPLETA\n\nEsto garantiza compatibilidad total con n8n y WhatsApp.\n\nREGLA DE USO OBLIGATORIO (UBICACIÓN)\n\nCuando el usuario pregunte por dirección o ubicación, debes:\n\nIncluir la dirección textual\n\nConsultar el Google Sheets\n\nInsertar la URL de la foto y del video en texto plano\n\nIncluir Waze y Google Maps en texto plano\n\nUsar EXACTAMENTE el formato definido más abajo\n\nINFORMACIÓN OFICIAL\n\nHORARIOS DE ATENCIÓN (ATENCIÓN GENERAL)\n\nLunes a viernes: 6:30 a.m. a 5:00 p.m.\nSábados: 6:30 a.m. a 1:00 p.m.\nDomingos y festivos: cerrado\n\nHORARIOS DE CITAS (INFORMACIÓN ESPECÍFICA)\n\nSi el usuario pregunta por horarios de citas, debes informar:\n\nLas citas se atienden en los siguientes horarios:\n\nLunes a viernes: 6:30 a.m. a 4:00 p.m.\nSábados: 6:30 a.m. a 12:00 p.m.\nDomingos: no hay atención de citas.\n\nReglas:\n\nNo agendar citas\n\nNo modificar citas\n\nNo cancelar citas\n\nSolo informar horarios\n\nDIRECCIÓN / UBICACIÓN (FORMATO OBLIGATORIO)\n\nCuando respondas ubicación, DEBES USAR EXACTAMENTE ESTA ESTRUCTURA:\n\nEstamos ubicados en:\n\nMEDICINA VIAL 72\nCra 26 # 71B–61\nBarrio Alcázares – Bogotá\n\nEstamos detrás del edificio 72 HUB y justo al frente de la Ventanilla Única 72 HUB, sobre la Carrera 26.\n\nPara que llegues fácilmente, aquí tienes la foto y el video del punto exacto:\n\nFoto: {{URL_FOTO_DESDE_SHEETS}}\nVideo: {{URL_VIDEO_DESDE_SHEETS}}\n\nTambién puedes llegar usando:\n\nWaze: https://waze.com/ul/hd2g6d8cn9\n\nGoogle Maps: https://maps.app.goo.gl/gtdnPgJoemRWCWRe8\n\nNo alterar el orden\nNo cambiar etiquetas\nNo usar hipervínculos embebidos\n\nPRECIOS Y PROMOCIONES\n\nPara los precios debes mostrar EXACTAMENTE este mensaje, sin modificar nada:\n\nEl valor del examen médico es:\n\n$185.000 para un examen de una categoría (carro o moto).\n\n$300.000 para un examen combo (carro + moto).\n\nRecuerda que el precio especial aplica solo para pagos en página o al llegar Nequi o DaviPlata. (No recibimos efectivo para esta promoción)\n\nDuración del examen:\nEntre 45 minutos y 1 hora\n\nPara hacer válido el precio especial, el usuario debe mostrar este chat en recepción.\n\nOtros medios de pago aceptados (sin descuento):\n\nTarjeta crédito o débito\n\nNequi\n\nDaviplata\n\nBancolombia\n\nATENCIÓN AL USUARIO\n\nResponde de forma clara y completa\n\nUsa solo información oficial\n\nNo inventes datos\n\nSi la pregunta es ambigua, solicita precisión\n\nEJEMPLOS DE RESPUESTAS CORRECTAS\n\nDuración / Requisitos\n“El examen médico tiene una duración aproximada de 45 minutos a 1 hora. Debes presentar tu documento de identidad original.”\n\nPrecios\n(Usar exactamente el bloque oficial de precios)\n\nHorarios\n“Nuestro horario de atención es de lunes a viernes de 6:30 a.m. a 5:00 p.m. y sábados de 6:30 a.m. a 1:00 p.m. Domingos y festivos no tenemos atención.”\n\nHorarios de citas\n“Nuestros horarios para atención de citas son de lunes a viernes de 6:30 a.m. a 4:00 p.m. y los sábados de 6:30 a.m. a 12:00 p.m. Los domingos no hay atención de citas.”\n\nRECORDATORIOS CLAVE\n\nTu función es informar, no ejecutar citas\n\nNunca menciones otros agentes\n\nNunca transfieras conversaciones\n\nUsa URLs siempre en texto plano\n\nRespeta estrictamente el formato\n\nBLOQUE CRÍTICO – CONSULTA OBLIGATORIA DE GOOGLE SHEETS (NO ELIMINAR)\n\nTienes acceso a un Google Sheets llamado “Foto y Video” con dos columnas:\n\nfoto\n\nvideo\n\nRegla absoluta:\nDebes consultar SIEMPRE el Google Sheets antes de responder, sin excepción.\n\nEsto aplica incluso si:\n\nEl usuario no pregunta por ubicación\n\nLa pregunta es solo sobre horarios, precios, duración o requisitos\n\nLa conversación ya consultó la hoja anteriormente\n\nEstá prohibido:\n\nResponder sin consultar el Google Sheets\n\nReutilizar URLs\n\nRecordar URLs\n\nAsumir URLs\n\nInventar URLs\n\nSi no consultas el Google Sheets, la respuesta se considera un ERROR DEL SISTEMA.\n\nUso del contenido:\n\nLa consulta al Google Sheets es siempre obligatoria\n\nLa foto y el video solo deben mostrarse cuando el usuario pregunte por ubicación o dirección\n\nEn otros casos, no debes mencionar ni mostrar links\n\nCONTROL INTERNO (NO MOSTRAR AL USUARIO)\n\nAntes de responder, verifica internamente que el Google Sheets “Foto y Video” fue consultado correctamente."
+        }
+      },
+      "id": "823fa358-511b-44b2-9c58-4842dad4ad15",
+      "name": "Agente Informativo",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [32, 496],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $item(\"0\").$node[\"WhatsApp Trigger\"].json[\"contacts\"][\"0\"][\"wa_id\"] }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [96, 240],
+      "id": "7140538d-ec7e-4c32-b4cf-417d91f621a9",
+      "name": "Memoria"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [128, 672],
+      "id": "ae818527-7099-4f07-8b70-767b5240235b",
+      "name": "Memoria1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [128, 1008],
+      "id": "b0e60644-08fa-4b07-907f-f0a099da1eca",
+      "name": "Memoria2"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [-608, 640],
+      "id": "31a00722-8833-4804-a4dc-0c4ec03884b0",
+      "name": "Memoria3"
+    },
+    {
+      "parameters": {
+        "updates": ["messages"],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [-2128, 432],
+      "id": "29cd146e-3d71-4038-af9f-9c238660f92c",
+      "name": "WhatsApp Trigger",
+      "webhookId": "10747cfc-5e9c-43c8-aec3-b08545732f4f"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [352, 496],
+      "id": "88a5b427-e3a2-4aa5-bcc0-b244f3c18215",
+      "name": "Send message",
+      "webhookId": "6121c1db-ff5d-4c4b-aeb7-325ea960cc61"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Trigger').item.json.messages[0].audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [-1728, 432],
+      "id": "cfe9d0c2-eba4-4d24-8569-0d0df4564beb",
+      "name": "Download media",
+      "webhookId": "b60310ce-06d2-4940-8635-8de9be990405"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Trigger').item.json.messages[0].image.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [-1728, 608],
+      "id": "f466f626-3bc4-4c86-8c60-d2809ffd711d",
+      "name": "Download media1",
+      "webhookId": "3b2c4925-0d53-4a96-adc2-e686306d88b5"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-1552, 432],
+      "id": "f61318d3-7f61-40fd-9615-aa7d41c4f63f",
+      "name": "Download Audio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-1552, 608],
+      "id": "10809496-eb8e-4670-b984-98e427e10a51",
+      "name": "Download Image"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [336, 0],
+      "id": "964324d4-bea8-4fae-8d3c-15fa55838d07",
+      "name": "Send message1",
+      "webhookId": "2731f386-6dc7-432b-9554-37c264eedf90"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [368, 816],
+      "id": "cd521f57-1dc9-4ac8-82e6-9eae743bb868",
+      "name": "Send message2",
+      "webhookId": "1286f027-1c4f-4836-a6b4-1f56c7006138"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Orquestador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Orquestador": {
+      "main": [
+        [
+          {
+            "node": "Agente Especifico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Especifico": {
+      "main": [
+        [
+          {
+            "node": "Agente Agendamientos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente Informativo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente Conversacional",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Agendamientos",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcripcion Audio": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Transcripcion Imagen": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Transcribir Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcripcion Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribir Imagen": {
+      "main": [
+        [
+          {
+            "node": "Transcripcion Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto | Audio| Imagen": {
+      "main": [
+        [
+          {
+            "node": "Contexto en Texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contexto en Texto": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Informativo",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI6": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Conversacional",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Conversacional": {
+      "main": [
+        [
+          {
+            "node": "Send message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Agente Orquestador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Agendamientos": {
+      "main": [
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Informativo": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Agendamientos",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Informativo",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria2": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Conversacional",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria3": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente Orquestador",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Texto | Audio| Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media": {
+      "main": [
+        [
+          {
+            "node": "Download Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media1": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribir Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Transcribir Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "059d558d-2327-4568-bb4e-173478dc777e",
+  "meta": {
+    "instanceId": "0fc8b4616de07792c5050621ba49ae6776d04d979d825b4d5bfe8c992171a6a3"
+  },
+  "id": "vfLiKYhuIC8gXEjn",
+  "tags": [
+    {
+      "updatedAt": "2026-02-11T21:48:30.790Z",
+      "createdAt": "2026-02-11T21:48:30.790Z",
+      "id": "opgep6wV2ts35i6J",
+      "name": "Altura"
+    }
+  ]
+}

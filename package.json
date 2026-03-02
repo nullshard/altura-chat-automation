@@ -1,0 +1,48 @@
+{
+  "name": "altura-chat-automations",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev --filter=./apps/*",
+    "api": "pnpm --filter api dev",
+    "web": "pnpm --filter web dev",
+    "lint": "turbo lint",
+    "clean": "turbo clean",
+    "test": "turbo test",
+    "build:railway": "pnpm --filter ./apps/api... build",
+    "start": "pnpm --dir apps/api start:prod",
+    "test:unit": "turbo test:unit",
+    "test:integration": "turbo test:integration",
+    "test:e2e": "turbo test:e2e",
+    "db:generate": "pnpm --filter @repo/drizzle db:generate",
+    "db:migrate": "pnpm --filter @repo/drizzle db:migrate",
+    "db:push": "pnpm --filter @repo/drizzle db:push",
+    "db:seed": "pnpm --filter @repo/drizzle db:seed",
+    "db:studio": "pnpm --filter @repo/drizzle db:studio"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,md,json}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.5",
+    "lint-staged": "^16.2.7",
+    "prettier": "^3.0.0",
+    "turbo": "^2.3.0"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "dependencies": {
+    "date-fns": "^4.1.0",
+    "stripe": "^20.3.1"
+  }
+}

@@ -1,0 +1,18 @@
+# Nixpacks config for API service (NestJS).
+# In Railway: set this service's Root Directory to "apps/api".
+
+[phases.setup]
+nixPkgs = ["nodejs_20", "pnpm"]
+
+[phases.install]
+# Install from monorepo root so workspace deps (@repo/drizzle, etc.) resolve.
+cmds = ["cd ../.. && pnpm install --frozen-lockfile --filter api..."]
+
+[phases.build]
+cmds = ["cd ../.. && pnpm --filter api build"]
+
+[start]
+cmd = "node dist/src/main"
+
+[variables]
+NODE_ENV = "production"

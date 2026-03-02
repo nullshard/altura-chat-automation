@@ -1,0 +1,10 @@
+{
+  "name": "@altura/shared-types",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "private": true,
+  "devDependencies": {
+    "typescript": "^5",
+    "zod": "^3.24.1"
+  }
+}

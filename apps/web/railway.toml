@@ -1,0 +1,12 @@
+# Railway config for Web service.
+# Create a Railway service and set Root Directory to: apps/web
+
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "next start -H 0.0.0.0"
+healthcheckPath = "/"
+healthcheckTimeout = 30
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3

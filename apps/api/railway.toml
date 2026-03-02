@@ -1,0 +1,12 @@
+# Railway config for API service.
+# Create a Railway service and set Root Directory to: apps/api
+
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "node dist/src/main"
+healthcheckPath = "/api/v1"
+healthcheckTimeout = 30
+restartPolicyType = "on_failure"
+restartPolicyMaxRetries = 3

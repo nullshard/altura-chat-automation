@@ -1,0 +1,130 @@
+{
+  "figma_page": "Admin / Roles / System Settings",
+  "required_capabilities": [
+    "List users in organization with role and activity summary",
+    "Invite new user by email (send invitation)",
+    "Assign role to user (Admin, Editor, Viewer)",
+    "Update user role",
+    "Remove user from organization",
+    "Deactivate / reactivate user",
+    "View user activity summary (executions count, last active)",
+    "View available roles and their permissions",
+    "Prevent role escalation (Editor cannot make Admin)",
+    "View organization settings",
+    "Update organization name and metadata",
+    "Manage security settings (session timeout, password policy flags)",
+    "Enable / disable platform modules (Agents, Channels, Data Sources, Analytics)",
+    "View system health info (read-only)",
+    "View environment info (read-only)"
+  ],
+  "existing_apis_used": [
+    "POST /organizations/:id/members - Add member (PARTIAL - no invitation flow)",
+    "PATCH /organizations/:id/members/:userId - Update member role (PARTIAL - no role escalation prevention)",
+    "GET /organizations/:id - Get organization (PARTIAL - no settings/metadata)",
+    "GET /auth/me - Get current user (EXISTS)"
+  ],
+  "missing_apis": [
+    "GET /organizations/:id/members - List all members with roles and activity",
+    "DELETE /organizations/:id/members/:userId - Remove member from organization",
+    "POST /organizations/:id/members/invite - Send invitation email (not just add existing user)",
+    "PATCH /organizations/:id/members/:userId/deactivate - Deactivate user",
+    "PATCH /organizations/:id/members/:userId/activate - Reactivate user",
+    "GET /organizations/:id/members/:userId/activity - Get user activity summary",
+    "GET /roles - List available roles with permissions",
+    "GET /roles/:role/permissions - Get permissions for specific role",
+    "PATCH /organizations/:id/settings - Update organization settings",
+    "GET /organizations/:id/settings - Get organization settings",
+    "PATCH /organizations/:id/security - Update security settings",
+    "GET /organizations/:id/security - Get security settings",
+    "PATCH /organizations/:id/modules - Enable/disable modules",
+    "GET /organizations/:id/modules - Get module enablement status",
+    "GET /system/health - System health check (Admin only)",
+    "GET /system/environment - Environment info (Admin only)",
+    "User.isActive field in database - No deactivation support",
+    "OrganizationSettings model - No settings table",
+    "SecuritySettings model - No security settings table",
+    "ModuleSettings model - No module enablement table"
+  ],
+  "implementation_plan": {
+    "controllers": [
+      "OrganizationController - Extend with GET /organizations/:id/members, DELETE /organizations/:id/members/:userId",
+      "OrganizationController - Add GET/PATCH /organizations/:id/settings endpoints",
+      "OrganizationController - Add GET/PATCH /organizations/:id/security endpoints",
+      "OrganizationController - Add GET/PATCH /organizations/:id/modules endpoints",
+      "UsersController - NEW controller for GET /organizations/:id/members/:userId/activity",
+      "UsersController - Add PATCH /organizations/:id/members/:userId/deactivate and activate endpoints",
+      "RolesController - NEW controller for GET /roles and GET /roles/:role/permissions",
+      "SystemController - NEW controller for GET /system/health and GET /system/environment (Admin only)"
+    ],
+    "services": [
+      "OrganizationService - Add getMembers() with activity aggregation from AgentExecution",
+      "OrganizationService - Add removeMember() with cascade checks",
+      "OrganizationService - Add inviteMember() with email invitation flow",
+      "OrganizationService - Add getSettings(), updateSettings()",
+      "OrganizationService - Add getSecuritySettings(), updateSecuritySettings()",
+      "OrganizationService - Add getModuleSettings(), updateModuleSettings()",
+      "UsersService - Add deactivateUser(), activateUser()",
+      "UsersService - Add getUserActivity() aggregating from AgentExecution",
+      "RolesService - NEW service for getRoles(), getRolePermissions()",
+      "RolesService - Add validateRoleEscalation() to prevent Editor making Admin",
+      "SystemService - NEW service for getHealth(), getEnvironment()"
+    ],
+    "dtos": [
+      "GetMembersResponseDto - userId, email, name, role, isActive, executionCount, lastActiveAt",
+      "RemoveMemberDto - Confirmation or reason",
+      "InviteMemberDto - email, role, invitationMessage",
+      "DeactivateUserDto - reason (optional)",
+      "UserActivityDto - executionCount, lastActiveAt, recentExecutions",
+      "RoleDto - role, displayName, permissions[]",
+      "RolePermissionDto - resource, actions[]",
+      "OrganizationSettingsDto - name, metadata (JSON), timezone, locale",
+      "UpdateOrganizationSettingsDto - Partial settings",
+      "SecuritySettingsDto - sessionTimeout, passwordMinLength, requireMFA, allowedIPs",
+      "UpdateSecuritySettingsDto - Partial security settings",
+      "ModuleSettingsDto - agentsEnabled, channelsEnabled, dataSourcesEnabled, analyticsEnabled",
+      "UpdateModuleSettingsDto - Partial module settings",
+      "SystemHealthDto - status, database, redis, uptime, version",
+      "SystemEnvironmentDto - nodeVersion, environment, region, deployment"
+    ],
+    "guards_or_interceptors": [
+      "RoleEscalationGuard - NEW guard to prevent Editor from assigning Admin role",
+      "AdminOnlyGuard - Reuse existing RolesGuard with @Roles(Role.ADMIN) for system endpoints",
+      "OrganizationMemberGuard - Validate user is member of organization before operations"
+    ],
+    "db_changes": [
+      "Add User.isActive field (Boolean, default: true)",
+      "Add User.deactivatedAt field (DateTime, nullable)",
+      "Create OrganizationSettings model (organizationId, name, metadata JSON, timezone, locale, createdAt, updatedAt)",
+      "Create SecuritySettings model (organizationId, sessionTimeout, passwordMinLength, requireMFA, allowedIPs JSON, createdAt, updatedAt)",
+      "Create ModuleSettings model (organizationId, agentsEnabled, channelsEnabled, dataSourcesEnabled, analyticsEnabled, createdAt, updatedAt)",
+      "Add Organization.settings relation to OrganizationSettings (1:1)",
+      "Add Organization.securitySettings relation to SecuritySettings (1:1)",
+      "Add Organization.moduleSettings relation to ModuleSettings (1:1)",
+      "Add index on User.isActive for filtering",
+      "Add index on OrganizationMember for member listing queries"
+    ],
+    "async_jobs": [
+      "Email invitation job - Send invitation email with signup link and organization context",
+      "User deactivation cleanup job - Revoke all sessions when user is deactivated",
+      "Activity aggregation job - Pre-compute user activity metrics for performance (optional)"
+    ],
+    "edge_cases": [
+      "Prevent removing last Admin from organization",
+      "Prevent self-removal if user is last Admin",
+      "Prevent role escalation: Editor cannot assign Admin role",
+      "Prevent deactivating last active Admin",
+      "Handle invited user who doesn't exist yet (create pending invitation record)",
+      "Cascade delete user's data when removed from organization vs. just membership removal",
+      "Session timeout enforcement (backend vs. frontend)",
+      "Module disablement should not delete data, only restrict access",
+      "System health endpoint should not expose sensitive credentials",
+      "Environment info should sanitize secrets (API keys, database URLs)",
+      "Deactivated users cannot login but their data remains",
+      "Reactivating user should restore access but not create new sessions",
+      "Role permissions are currently hardcoded - future: make configurable",
+      "Security settings validation (e.g., sessionTimeout must be > 0)",
+      "Module settings changes should not affect existing executions"
+    ],
+    "priority": "MVP"
+  }
+}

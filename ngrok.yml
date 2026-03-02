@@ -1,0 +1,18 @@
+# ngrok config: one agent, two endpoints (free tier = 1 session)
+# Run: ngrok start --all --config=ngrok.yml
+# Your authtoken is read from the default config (e.g. %LocalAppData%\ngrok\ngrok.yml).
+# If this file is the only config, add under agent: authtoken: YOUR_TOKEN
+
+version: 3
+
+# Optional: if you don't merge with default config, uncomment and set your token:
+agent:
+  authtoken: 31mvjQkwQLSJ16Uo0KyGeQm4HE7_3Hm53TrEhV2U6mBQGPtQn
+
+endpoints:
+  - name: web
+    upstream:
+      url: http://localhost:3000
+  - name: api
+    upstream:
+      url: http://localhost:4000

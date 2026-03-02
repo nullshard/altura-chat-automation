@@ -1,0 +1,1853 @@
+{
+  "info": {
+    "_postman_id": "altura-chat-automations-api",
+    "name": "Altura Chat Automations API",
+    "description": "Postman collection for Altura Chat Automations API endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "altura-chat-automations"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Signup (Email/Password)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePassword123!\",\n  \"fullName\": \"John Doe\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/signup",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "signup"]
+            },
+            "description": "Create a new user account with email and password. Email verification is required."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Authenticate with email and password. Returns Supabase session tokens."
+          },
+          "response": []
+        },
+        {
+          "name": "OTP Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/otp-signup",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "otp-signup"]
+            },
+            "description": "Send a one-time password (OTP) to the provided email address."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/verify-otp",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "verify-otp"]
+            },
+            "description": "Verify the OTP code and complete authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/forgot-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "forgot-password"]
+            },
+            "description": "Send a password reset email. Always returns success to prevent email enumeration."
+          },
+          "response": []
+        },
+        {
+          "name": "Google OAuth",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/oauth/google",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "oauth", "google"]
+            },
+            "description": "Initiate Google OAuth. This will redirect to Google for authentication. Use in browser, not Postman."
+          },
+          "response": []
+        },
+        {
+          "name": "OAuth Callback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/callback?code={{oauth_code}}&state={{oauth_state}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "callback"],
+              "query": [
+                {
+                  "key": "code",
+                  "value": "{{oauth_code}}",
+                  "description": "Authorization code from OAuth provider"
+                },
+                {
+                  "key": "state",
+                  "value": "{{oauth_state}}",
+                  "description": "State parameter for CSRF protection",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Handles OAuth callback from Supabase. Exchanges code for session and redirects to frontend."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            },
+            "description": "Refresh Supabase access token using refresh token from cookie."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "logout"]
+            },
+            "description": "Sign out and clear authentication cookies."
+          },
+          "response": []
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "me"]
+            },
+            "description": "Get authenticated user profile and organizations. Requires Supabase JWT token."
+          },
+          "response": []
+        }
+      ],
+      "description": "Authentication endpoints using Supabase Auth"
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "health"]
+            },
+            "description": "Public health check endpoint. Returns basic API status without authentication."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/health",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "health"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"status\": \"ok\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "System Health (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/system/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "system", "health"]
+            },
+            "description": "Detailed system health check endpoint. Requires Admin role authentication. Returns database status, uptime, and version information."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/system/health",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "system", "health"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"status\": \"healthy\",\n    \"database\": \"connected\",\n    \"uptime\": 1234567,\n    \"version\": \"1.0.0\"\n}"
+            },
+            {
+              "name": "Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/system/health",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "system", "health"]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"statusCode\": 401,\n    \"message\": \"Unauthorized\"\n}"
+            },
+            {
+              "name": "Forbidden (Not Admin)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/system/health",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "system", "health"]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"statusCode\": 403,\n    \"message\": \"Forbidden - Insufficient permissions\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "System Environment (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/system/environment",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "system", "environment"]
+            },
+            "description": "Get system environment information. Requires Admin role authentication. Returns Node.js version, environment, and region."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/system/environment",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "system", "environment"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"nodeVersion\": \"v20.10.0\",\n    \"environment\": \"development\",\n    \"region\": \"us-east-1\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Health check endpoints for monitoring API status and system health"
+    },
+    {
+      "name": "Organizations",
+      "item": [
+        {
+          "name": "Create Organization",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Corp\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "organizations"]
+            },
+            "description": "Create a new organization. Requires authentication. Caller becomes ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "List Organizations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "organizations"]
+            },
+            "description": "Get organizations for the current user."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Organization",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "organizations", "{{organization_id}}"]
+            },
+            "description": "Get organization by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "List Members",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "organizations", "{{organization_id}}", "members"]
+            },
+            "description": "List organization members with activity. Response members include userId, email, fullName, role, isActive, executionCount, lastActiveAt, assignedAt. Requires ADMIN or EDITOR."
+          },
+          "response": [
+            {
+              "name": "Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "v1", "organizations", "{{organization_id}}", "members"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "cookie": [],
+              "body": "{\n  \"members\": [\n    {\n      \"userId\": \"uuid\",\n      \"email\": \"user@example.com\",\n      \"fullName\": \"John Doe\",\n      \"role\": \"ADMIN\",\n      \"isActive\": true,\n      \"executionCount\": 0,\n      \"lastActiveAt\": null,\n      \"assignedAt\": \"2025-01-01T00:00:00.000Z\"\n    }\n  ],\n  \"total\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"member@example.com\",\n  \"role\": \"EDITOR\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "organizations", "{{organization_id}}", "members"]
+            },
+            "description": "Add a member by email. Requires ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Member Role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"VIEWER\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organization_id}}",
+                "members",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Update a member's role. Requires ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Member",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organization_id}}",
+                "members",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Remove a member from the organization. Requires ADMIN. Cannot remove last Admin."
+          },
+          "response": []
+        },
+        {
+          "name": "Invite Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"invite@example.com\",\n  \"role\": \"EDITOR\",\n  \"invitationMessage\": \"Optional message\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members/invite",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "organizations", "{{organization_id}}", "members", "invite"]
+            },
+            "description": "Invite a user by email (user must already exist). Requires ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Optional reason\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members/{{user_id}}/deactivate",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organization_id}}",
+                "members",
+                "{{user_id}}",
+                "deactivate"
+              ]
+            },
+            "description": "Deactivate a user. Requires ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Activate User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members/{{user_id}}/activate",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organization_id}}",
+                "members",
+                "{{user_id}}",
+                "activate"
+              ]
+            },
+            "description": "Reactivate a user. Requires ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/organizations/{{organization_id}}/members/{{user_id}}/activity",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "v1",
+                "organizations",
+                "{{organization_id}}",
+                "members",
+                "{{user_id}}",
+                "activity"
+              ]
+            },
+            "description": "Get user activity summary (execution count, last active, recent executions). Requires ADMIN or EDITOR."
+          },
+          "response": []
+        }
+      ],
+      "description": "Organization and member management. Members response uses fullName for display name."
+    },
+    {
+      "name": "Agents",
+      "item": [
+        {
+          "name": "Execute Agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentType\": \"sales\",\n  \"input\": { \"query\": \"Hello\" }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/execute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "execute"]
+            },
+            "description": "Execute an AI agent. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Executions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/executions?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "executions"],
+              "query": [
+                { "key": "agentType", "value": "", "disabled": true },
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "startDate", "value": "", "disabled": true },
+                { "key": "endDate", "value": "", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Get execution history with filters. Query: agentType, status, startDate, endDate, page, limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Execution by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/executions/{{execution_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "executions", "{{execution_id}}"]
+            },
+            "description": "Get execution details by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Retry Execution",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/executions/{{execution_id}}/retry",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "executions", "{{execution_id}}", "retry"]
+            },
+            "description": "Retry a failed execution. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Execution",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/executions/{{execution_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "executions", "{{execution_id}}", "cancel"]
+            },
+            "description": "Cancel a running execution. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        }
+      ],
+      "description": "Agent execution and execution history"
+    },
+    {
+      "name": "Agent Config",
+      "item": [
+        {
+          "name": "Create Agent Config",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentType\": \"SALES\",\n  \"name\": \"Sales Agent\",\n  \"description\": \"Handles sales\",\n  \"dataSourceIds\": [],\n  \"channelIds\": [],\n  \"toolIds\": []\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents"]
+            },
+            "description": "Create/configure an agent. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "List Agent Configs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents"]
+            },
+            "description": "List all configured agents for the organization."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Agent Config",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/{{agent_type}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "{{agent_type}}"]
+            },
+            "description": "Get agent details by type (e.g. SALES, SUPPORT)."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Agent Config",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sales Agent\",\n  \"description\": \"Updated\",\n  \"dataSourceIds\": [],\n  \"channelIds\": [],\n  \"toolIds\": []\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/{{agent_type}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "{{agent_type}}"]
+            },
+            "description": "Update agent configuration. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Agent",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"enabled\": true\n}" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/{{agent_type}}/toggle",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "{{agent_type}}", "toggle"]
+            },
+            "description": "Enable/disable an agent. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Attach Tool",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"toolId\": \"{{tool_id}}\"\n}" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/{{agent_type}}/tools",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "{{agent_type}}", "tools"]
+            },
+            "description": "Attach a tool to an agent. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Detach Tool",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/agents/{{agent_type}}/tools/{{tool_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "agents", "{{agent_type}}", "tools", "{{tool_id}}"]
+            },
+            "description": "Detach a tool from an agent. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        }
+      ],
+      "description": "Agent configuration (create, update, toggle, tools)"
+    },
+    {
+      "name": "Datasources",
+      "item": [
+        {
+          "name": "Get Connectors",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources/connectors",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources", "connectors"]
+            },
+            "description": "List available data source connectors."
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Config",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"POSTGRES\",\n  \"config\": { \"host\": \"localhost\", \"port\": 5432 }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources/validate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources", "validate"]
+            },
+            "description": "Validate data source configuration before creation."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Datasource",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Main DB\",\n  \"type\": \"POSTGRES\",\n  \"config\": { \"host\": \"localhost\", \"port\": 5432, \"user\": \"u\", \"password\": \"***\", \"database\": \"db\" },\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources"]
+            },
+            "description": "Create a new data source. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "List Datasources",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources"]
+            },
+            "description": "List all data sources for the organization."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Datasource",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Main DB\",\n  \"config\": {},\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources/{{datasource_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources", "{{datasource_id}}"]
+            },
+            "description": "Update a data source. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Datasource",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources/{{datasource_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources", "{{datasource_id}}"]
+            },
+            "description": "Delete a data source. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Test Datasource",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources/{{datasource_id}}/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources", "{{datasource_id}}", "test"]
+            },
+            "description": "Test data source connection."
+          },
+          "response": []
+        },
+        {
+          "name": "Upload CSV",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources/{{datasource_id}}/upload-csv",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources", "{{datasource_id}}", "upload-csv"]
+            },
+            "description": "Upload CSV file for datasource. Use form-data with file key."
+          },
+          "response": []
+        },
+        {
+          "name": "OAuth Authorize",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources/oauth/{{provider}}/authorize",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources", "oauth", "{{provider}}", "authorize"]
+            },
+            "description": "Initiate OAuth for datasource. Redirects to provider. Use in browser."
+          },
+          "response": []
+        },
+        {
+          "name": "OAuth Callback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/datasources/oauth/{{provider}}/callback?code=CODE&state=STATE",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "datasources", "oauth", "{{provider}}", "callback"],
+              "query": [
+                { "key": "code", "value": "CODE" },
+                { "key": "state", "value": "STATE" }
+              ]
+            },
+            "description": "OAuth callback for datasource (typically handled by redirect)."
+          },
+          "response": []
+        }
+      ],
+      "description": "Data source connectors and CRUD"
+    },
+    {
+      "name": "Channels",
+      "item": [
+        {
+          "name": "Get Providers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels/providers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels", "providers"]
+            },
+            "description": "List available channel providers."
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Config",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"WHATSAPP\",\n  \"config\": { \"accessToken\": \"***\", \"phoneNumberId\": \"123\" }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels/validate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels", "validate"]
+            },
+            "description": "Validate channel configuration before creation."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Channel",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sales WhatsApp\",\n  \"type\": \"WHATSAPP\",\n  \"config\": { \"accessToken\": \"***\", \"phoneNumberId\": \"123\" },\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels"]
+            },
+            "description": "Create a new channel. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "List Channels",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels"]
+            },
+            "description": "List all channels for the organization."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Channel",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sales WhatsApp\",\n  \"config\": {},\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels/{{channel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels", "{{channel_id}}"]
+            },
+            "description": "Update a channel. Requires ADMIN or EDITOR."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Channel",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels/{{channel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels", "{{channel_id}}"]
+            },
+            "description": "Delete a channel. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Test Channel",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels/{{channel_id}}/test",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels", "{{channel_id}}", "test"]
+            },
+            "description": "Test channel connection."
+          },
+          "response": []
+        },
+        {
+          "name": "OAuth Authorize",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels/oauth/{{provider}}/authorize",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels", "oauth", "{{provider}}", "authorize"]
+            },
+            "description": "Initiate OAuth for channel. Use in browser."
+          },
+          "response": []
+        },
+        {
+          "name": "OAuth Callback",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/channels/oauth/{{provider}}/callback?code=CODE&state=STATE",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "channels", "oauth", "{{provider}}", "callback"],
+              "query": [
+                { "key": "code", "value": "CODE" },
+                { "key": "state", "value": "STATE" }
+              ]
+            },
+            "description": "OAuth callback for channel."
+          },
+          "response": []
+        }
+      ],
+      "description": "Channel providers and CRUD"
+    },
+    {
+      "name": "Billing",
+      "item": [
+        {
+          "name": "Get Subscription",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/subscription",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "subscription"]
+            },
+            "description": "Get current subscription. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Plans",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/plans",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "plans"]
+            },
+            "description": "List available plans. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Upgrade Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"PRO\",\n  \"paymentMethodId\": \"pm_xxx\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/subscription/upgrade",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "subscription", "upgrade"]
+            },
+            "description": "Upgrade subscription. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Downgrade Plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"plan\": \"STARTER\"\n}" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/subscription/downgrade",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "subscription", "downgrade"]
+            },
+            "description": "Downgrade subscription. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/subscription/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "subscription", "cancel"]
+            },
+            "description": "Cancel subscription. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Usage",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/usage",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "usage"]
+            },
+            "description": "Get current usage and limits. Admin or Editor."
+          },
+          "response": []
+        },
+        {
+          "name": "Add Payment Method",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentMethodId\": \"pm_xxx\",\n  \"setAsDefault\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/payment-methods",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "payment-methods"]
+            },
+            "description": "Add payment method. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "List Payment Methods",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/payment-methods",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "payment-methods"]
+            },
+            "description": "List payment methods. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Set Default Payment Method",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/payment-methods/{{payment_method_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "payment-methods", "{{payment_method_id}}"]
+            },
+            "description": "Set default payment method. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Payment Method",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/payment-methods/{{payment_method_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "payment-methods", "{{payment_method_id}}"]
+            },
+            "description": "Remove payment method. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "List Invoices",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/invoices",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "invoices"]
+            },
+            "description": "List invoices. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Invoice",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/invoices/{{invoice_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "invoices", "{{invoice_id}}"]
+            },
+            "description": "Get invoice details. Admin only."
+          },
+          "response": []
+        },
+        {
+          "name": "Download Invoice PDF",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/billing/invoices/{{invoice_id}}/pdf",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "billing", "invoices", "{{invoice_id}}", "pdf"]
+            },
+            "description": "Get invoice PDF URL. Admin only."
+          },
+          "response": []
+        }
+      ],
+      "description": "Subscription, plans, usage, payment methods, invoices"
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analytics/summary",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "analytics", "summary"]
+            },
+            "description": "Get tenant execution summary. Admin or Editor."
+          },
+          "response": []
+        },
+        {
+          "name": "By Agent",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analytics/by-agent",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "analytics", "by-agent"]
+            },
+            "description": "Get execution counts by agent type."
+          },
+          "response": []
+        },
+        {
+          "name": "Executions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analytics/executions?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "analytics", "executions"],
+              "query": [{ "key": "limit", "value": "20" }]
+            },
+            "description": "Get recent executions (sanitized). Query: limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Executions Over Time",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analytics/executions-over-time",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "analytics", "executions-over-time"],
+              "query": [
+                { "key": "startDate", "value": "", "disabled": true },
+                { "key": "endDate", "value": "", "disabled": true },
+                { "key": "groupBy", "value": "day", "disabled": true }
+              ]
+            },
+            "description": "Get executions over time. Query: startDate, endDate, groupBy."
+          },
+          "response": []
+        },
+        {
+          "name": "Average Duration",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analytics/average-duration",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "analytics", "average-duration"],
+              "query": [
+                { "key": "startDate", "value": "", "disabled": true },
+                { "key": "endDate", "value": "", "disabled": true }
+              ]
+            },
+            "description": "Get average execution duration metrics."
+          },
+          "response": []
+        },
+        {
+          "name": "Top Agents",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analytics/top-agents?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "analytics", "top-agents"],
+              "query": [{ "key": "limit", "value": "10" }]
+            },
+            "description": "Get top agents by usage. Query: limit."
+          },
+          "response": []
+        },
+        {
+          "name": "Metrics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/analytics/metrics",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "analytics", "metrics"],
+              "query": [
+                { "key": "startDate", "value": "", "disabled": true },
+                { "key": "endDate", "value": "", "disabled": true }
+              ]
+            },
+            "description": "Get comprehensive analytics metrics."
+          },
+          "response": []
+        }
+      ],
+      "description": "Analytics endpoints. Admin or Editor."
+    },
+    {
+      "name": "Audit Logs",
+      "item": [
+        {
+          "name": "List Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/audit-logs",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "audit-logs"],
+              "query": [
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "limit", "value": "20", "disabled": true },
+                { "key": "action", "value": "", "disabled": true },
+                { "key": "userId", "value": "", "disabled": true }
+              ]
+            },
+            "description": "Get audit logs with filters. Admin only. Query: page, limit, action, userId."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Audit Log",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/audit-logs/{{audit_log_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "audit-logs", "{{audit_log_id}}"]
+            },
+            "description": "Get audit log details. Admin only."
+          },
+          "response": []
+        }
+      ],
+      "description": "Audit logs. Admin only."
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "List Roles",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "roles"]
+            },
+            "description": "List available roles with permissions."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Role Permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}", "type": "text" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/roles/{{role_name}}/permissions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "roles", "{{role_name}}", "permissions"]
+            },
+            "description": "Get permissions for a specific role (e.g. ADMIN, EDITOR, VIEWER)."
+          },
+          "response": []
+        }
+      ],
+      "description": "Roles and permissions"
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "Stripe Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              {
+                "key": "Stripe-Signature",
+                "value": "{{stripe_signature}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/webhooks/stripe",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "webhooks", "stripe"]
+            },
+            "description": "Stripe webhook endpoint. Called by Stripe; requires valid Stripe-Signature. For testing you may need to use Stripe CLI to forward events."
+          },
+          "response": []
+        }
+      ],
+      "description": "Webhooks (e.g. Stripe)"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [""]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string",
+      "description": "Supabase access token (JWT)"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string",
+      "description": "Supabase refresh token"
+    },
+    {
+      "key": "oauth_code",
+      "value": "",
+      "type": "string",
+      "description": "OAuth authorization code (from callback)"
+    },
+    {
+      "key": "oauth_state",
+      "value": "",
+      "type": "string",
+      "description": "OAuth state parameter (for CSRF protection)"
+    },
+    {
+      "key": "organization_id",
+      "value": "",
+      "type": "string",
+      "description": "Organization ID (from List Organizations or Create Organization)"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string",
+      "description": "User ID (e.g. member to update/remove)"
+    },
+    {
+      "key": "execution_id",
+      "value": "",
+      "type": "string",
+      "description": "Agent execution ID (from Get Executions)"
+    },
+    {
+      "key": "agent_type",
+      "value": "SALES",
+      "type": "string",
+      "description": "Agent type (e.g. SALES, SUPPORT) for agent config routes"
+    },
+    {
+      "key": "tool_id",
+      "value": "",
+      "type": "string",
+      "description": "Tool ID for attach/detach tool"
+    },
+    {
+      "key": "datasource_id",
+      "value": "",
+      "type": "string",
+      "description": "Datasource ID"
+    },
+    {
+      "key": "channel_id",
+      "value": "",
+      "type": "string",
+      "description": "Channel ID"
+    },
+    {
+      "key": "payment_method_id",
+      "value": "",
+      "type": "string",
+      "description": "Stripe payment method ID"
+    },
+    {
+      "key": "invoice_id",
+      "value": "",
+      "type": "string",
+      "description": "Invoice ID"
+    },
+    {
+      "key": "audit_log_id",
+      "value": "",
+      "type": "string",
+      "description": "Audit log entry ID"
+    },
+    {
+      "key": "role_name",
+      "value": "ADMIN",
+      "type": "string",
+      "description": "Role name for GET /roles/:role/permissions (ADMIN, EDITOR, VIEWER)"
+    },
+    {
+      "key": "provider",
+      "value": "google",
+      "type": "string",
+      "description": "OAuth provider name for datasource/channel OAuth flows"
+    }
+  ]
+}

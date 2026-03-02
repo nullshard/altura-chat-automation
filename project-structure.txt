@@ -1,0 +1,253 @@
+PROJECT STRUCTURE
+=================
+
+altura-chat-automations/
+├── .github/
+│   └── workflows/              # GitHub Actions workflows
+│
+├── .husky/                     # Git hooks configuration
+│   ├── pre-commit
+│   └── _/                      # Husky internal files
+│
+├── apps/                       # Applications (monorepo apps)
+│   ├── api/                    # NestJS Backend API
+│   │   ├── src/
+│   │   │   ├── auth/           # Authentication module
+│   │   │   │   ├── dto/        # Data Transfer Objects
+│   │   │   │   └── guards/     # Auth guards
+│   │   │   ├── organization/   # Organization module
+│   │   │   │   └── dto/
+│   │   │   ├── prisma/         # Prisma service
+│   │   │   ├── users/          # Users module
+│   │   │   ├── app.controller.ts
+│   │   │   ├── app.module.ts
+│   │   │   ├── app.service.ts
+│   │   │   ├── env-loader.ts
+│   │   │   └── main.ts         # Application entry point
+│   │   ├── test/               # Test configurations
+│   │   │   ├── e2e/            # End-to-end tests
+│   │   │   ├── integration/    # Integration tests
+│   │   │   └── unit/           # Unit tests
+│   │   ├── uploads/            # File uploads directory
+│   │   │   └── csv/            # CSV uploads
+│   │   ├── .env.channels.example
+│   │   ├── .env.datasources.example
+│   │   ├── nest-cli.json
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   │
+│   └── web/                    # Next.js Frontend Application
+│       ├── src/
+│       │   ├── app/            # Next.js App Router
+│       │   │   ├── (auth)/     # Auth route group
+│       │   │   │   ├── login/
+│       │   │   │   └── register/
+│       │   │   ├── (dashboard)/ # Dashboard route group
+│       │   │   │   ├── (admin)/ # Admin route group
+│       │   │   │   │   └── admin/
+│       │   │   │   │       ├── components/
+│       │   │   │   │       └── tabs/
+│       │   │   │   ├── agent-list/
+│       │   │   │   │   └── components/
+│       │   │   │   │       ├── AgentForm/
+│       │   │   │   │       ├── AgentHistory/
+│       │   │   │   │       ├── AgentSidebar/
+│       │   │   │   │       └── AgentTools/
+│       │   │   │   ├── analytics/
+│       │   │   │   ├── channels/
+│       │   │   │   │   └── components/
+│       │   │   │   ├── dashboard/
+│       │   │   │   ├── data-sources/
+│       │   │   │   │   └── components/
+│       │   │   │   ├── profile/
+│       │   │   │   └── settings/
+│       │   │   │       └── components/
+│       │   │   ├── assets/     # Static assets
+│       │   │   │   └── images/
+│       │   │   │       ├── avatars/  # Avatar images (1-35)
+│       │   │   │       ├── icons/
+│       │   │   │       └── social/
+│       │   │   ├── auth/
+│       │   │   │   └── callback/
+│       │   │   ├── components/ # Reusable components
+│       │   │   │   ├── Analytics/
+│       │   │   │   ├── card/
+│       │   │   │   ├── common/
+│       │   │   │   ├── HelloUser/
+│       │   │   │   ├── Input/
+│       │   │   │   ├── LanguageSwitcher/
+│       │   │   │   ├── Modal/
+│       │   │   │   ├── ModelSelector/
+│       │   │   │   ├── PlanSelector/
+│       │   │   │   ├── Sidebar/
+│       │   │   │   ├── SourceCardProps/
+│       │   │   │   ├── Switches/
+│       │   │   │   ├── Table/
+│       │   │   │   ├── TabToggle/
+│       │   │   │   ├── ThemeSwitcher/
+│       │   │   │   └── ToolSideBar/
+│       │   │   ├── context/    # React contexts
+│       │   │   ├── globals.css
+│       │   │   ├── i18n-provider.tsx
+│       │   │   ├── layout.tsx  # Root layout
+│       │   │   └── page.tsx    # Home page
+│       │   ├── components/     # Additional components
+│       │   │   ├── layout/
+│       │   │   ├── modals/
+│       │   │   └── page/
+│       │   ├── features/       # Feature modules
+│       │   │   └── auth/
+│       │   ├── lib/            # Utility libraries
+│       │   │   ├── api/        # API client
+│       │   │   ├── generated/ # Generated code
+│       │   │   │   └── prisma/
+│       │   │   │       ├── internal/
+│       │   │   │       └── models/
+│       │   │   └── supabase.ts
+│       │   ├── middleware.ts   # Next.js middleware
+│       │   ├── providers/     # React providers
+│       │   └── types/         # TypeScript types
+│       ├── i18n/               # Internationalization
+│       │   └── config.ts
+│       ├── public/            # Public static files
+│       │   ├── file.svg
+│       │   ├── globe.svg
+│       │   ├── next.svg
+│       │   ├── vercel.svg
+│       │   └── window.svg
+│       ├── test/              # Tests
+│       │   ├── integration/
+│       │   └── unit/
+│       ├── .env.local
+│       ├── eslint.config.mjs
+│       ├── next.config.ts
+│       ├── next-env.d.ts
+│       ├── package.json
+│       ├── postcss.config.mjs
+│       └── tsconfig.json
+│
+├── contexts/                  # Shared React contexts (legacy)
+│   └── AuthContext.tsx
+│
+├── logs/                      # Application logs
+│   ├── combined.log
+│   └── error.log
+│
+├── middleware/                # Shared middleware
+│   └── auth.middleware.ts
+│
+├── packages/                  # Shared packages (monorepo packages)
+│   ├── drizzle/               # Drizzle ORM package (if exists)
+│   ├── prisma/                # Prisma package
+│   │   ├── prisma/
+│   │   │   ├── schema.prisma  # Database schema
+│   │   │   └── seed.ts        # Database seed script
+│   │   ├── src/
+│   │   │   └── index.ts
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   ├── shared-types/          # Shared TypeScript types
+│   │   ├── schemas/
+│   │   │   └── auth.schema.ts
+│   │   ├── admin.ts
+│   │   ├── auth.ts
+│   │   ├── index.ts
+│   │   ├── package.json
+│   │   └── tsconfig.json
+│   └── ui/                    # Shared UI components
+│       ├── index.ts
+│       ├── package.json
+│       └── tsconfig.json
+│
+├── prisma/                    # Prisma migrations (legacy/root)
+│   └── migrations/
+│       ├── 20260112143210_init/
+│       ├── 20260112144319_auth_sessions/
+│       ├── 20260115171453_init_multitenant/
+│       ├── 20260115180237_rename_tenant_to_organization/
+│       └── migration_lock.toml
+│
+├── scripts/                   # Utility scripts
+│   ├── verify-logger.ts
+│   └── verify-organizations.ts
+│
+├── test/                      # Root-level tests
+│   └── e2e/
+│
+├── types/                     # Root-level TypeScript types
+│   ├── auth.ts
+│   └── index.ts
+│
+├── .env                       # Environment variables
+├── .env.local                 # Local environment variables
+├── .env.local.example         # Example env file
+├── .env.production            # Production environment variables
+├── .gitignore                 # Git ignore rules
+├── .prettierignore            # Prettier ignore rules
+├── .prettierrc                # Prettier configuration
+├── jest.config.ts             # Jest configuration
+├── jest.setup.ts              # Jest setup file
+├── NewProjectStructure.md     # Documentation
+├── next-env.d.ts              # Next.js type definitions
+├── OldProjectStructure.md     # Legacy documentation
+├── package.json               # Root package.json (monorepo)
+├── pnpm-lock.yaml             # pnpm lock file
+├── pnpm-workspace.yaml        # pnpm workspace configuration
+├── prisma.config.ts           # Prisma configuration
+├── project-structure.txt      # This file
+├── README.md                   # Project README
+├── tsconfig.json               # TypeScript configuration
+└── turbo.json                 # Turborepo configuration
+
+
+TECHNOLOGY STACK
+================
+
+Frontend:
+- Next.js 16.1.6 (App Router)
+- React 19.2.3
+- TypeScript
+- Tailwind CSS
+- i18next (Internationalization)
+- React Query (@tanstack/react-query)
+- Next Auth 5.0.0-beta.30
+
+Backend:
+- NestJS 10.x
+- Prisma 7.2.0
+- PostgreSQL (via @prisma/adapter-pg)
+- JWT Authentication
+- Supabase (for auth)
+
+Monorepo:
+- pnpm workspaces
+- Turborepo
+- TypeScript
+
+Testing:
+- Jest
+- Supertest (API testing)
+
+Code Quality:
+- ESLint 10.x
+- Prettier
+- Husky (Git hooks)
+- lint-staged
+
+
+IGNORED DIRECTORIES/FILES
+==========================
+
+The following are ignored by .gitignore:
+- node_modules/          # Dependencies
+- .next/                 # Next.js build output
+- .turbo/                # Turborepo cache
+- dist/                  # Build output
+- build/                 # Build output
+- coverage/              # Test coverage
+- .cache/                # Cache directories
+- *.log                  # Log files
+- .env*                  # Environment files (except examples)
+- *.tsbuildinfo          # TypeScript build info
+- .vercel/               # Vercel deployment files
+- .DS_Store              # macOS system files

@@ -1,0 +1,27 @@
+# Nixpacks config for Web service (Next.js).
+# In Railway: set this service's Root Directory to "apps/web".
+#
+# With a 1 GB build limit this will OOM. Use one of:
+# 1) Deploy from a pre-built Docker image (see apps/web/RAILWAY-DEPLOY.md):
+#    build the image in GitHub Actions, then in Railway choose "Deploy from Docker image".
+# 2) Increase build memory to 4 GB+ in Railway and set NODE_OPTIONS=--max-old-space-size=4096.
+
+[phases.setup]
+nixPkgs = ["nodejs_20", "pnpm"]
+
+[phases.install]
+# Heap sized to fit your build limit: 768MB for 1GB container (leave room for system).
+# For 4GB+ build RAM, use --max-old-space-size=4096 or 8192.
+cmds = [
+  "cd ../.. && export NODE_OPTIONS=--max-old-space-size=768 && export PNPM_FETCH_CONCURRENCY=1 && pnpm install --frozen-lockfile --filter web..."
+]
+
+[phases.build]
+cmds = ["cd ../.. && NODE_OPTIONS=--max-old-space-size=768 pnpm --filter web build"]
+
+[start]
+cmd = "next start -H 0.0.0.0"
+
+[variables]
+NODE_ENV = "production"
+NODE_OPTIONS = "--max-old-space-size=768"

@@ -1,0 +1,324 @@
+{
+  "figma_page": "Billing & Subscription",
+  "required_capabilities": [
+    "View current subscription plan and status",
+    "View plan features and usage limits",
+    "Upgrade/downgrade subscription plan",
+    "Cancel subscription",
+    "View current usage (executions used / limit)",
+    "View concurrent execution limit",
+    "Prevent execution when limits exceeded",
+    "Show warning when nearing limit (80%)",
+    "Add/update/remove payment method",
+    "View billing address",
+    "View invoice list",
+    "View invoice details",
+    "Download invoice PDF",
+    "Handle payment provider webhooks (subscription events, payment events, invoice events)"
+  ],
+  "existing_apis_used": [
+    "Organization.plan (enum: FREE, BASIC, PREMIUM, ENTERPRISE) - exists in schema",
+    "AgentExecution count - can be aggregated for usage tracking",
+    "Agent execution enforcement - partial limit check exists in agent.service.ts line 313"
+  ],
+  "missing_apis": [
+    "GET /billing/subscription - Get current subscription details",
+    "GET /billing/plans - List available plans with features and limits",
+    "POST /billing/subscription/upgrade - Upgrade subscription plan",
+    "POST /billing/subscription/downgrade - Downgrade subscription plan",
+    "POST /billing/subscription/cancel - Cancel subscription",
+    "GET /billing/usage - Get current usage and limits",
+    "POST /billing/payment-methods - Add payment method",
+    "GET /billing/payment-methods - List payment methods",
+    "PATCH /billing/payment-methods/:id - Update payment method",
+    "DELETE /billing/payment-methods/:id - Remove payment method",
+    "GET /billing/invoices - List invoices",
+    "GET /billing/invoices/:id - Get invoice details",
+    "GET /billing/invoices/:id/pdf - Download invoice PDF",
+    "POST /webhooks/stripe - Handle Stripe webhooks (unauthenticated, signature-verified)",
+    "Subscription status tracking (active, trialing, past_due, canceled)",
+    "Payment method storage and management",
+    "Invoice storage and retrieval",
+    "Usage limit enforcement at execution time",
+    "Concurrent execution limit tracking"
+  ],
+  "implementation_plan": {
+    "controllers": [
+      {
+        "name": "BillingController",
+        "path": "apps/api/src/billing/billing.controller.ts",
+        "endpoints": [
+          "GET /billing/subscription - Get current subscription (Admin only)",
+          "GET /billing/plans - List available plans (Admin only)",
+          "POST /billing/subscription/upgrade - Upgrade plan (Admin only)",
+          "POST /billing/subscription/downgrade - Downgrade plan (Admin only)",
+          "POST /billing/subscription/cancel - Cancel subscription (Admin only)",
+          "GET /billing/usage - Get usage and limits (Admin, Editor)",
+          "POST /billing/payment-methods - Add payment method (Admin only)",
+          "GET /billing/payment-methods - List payment methods (Admin only)",
+          "PATCH /billing/payment-methods/:id - Update default (Admin only)",
+          "DELETE /billing/payment-methods/:id - Remove payment method (Admin only)",
+          "GET /billing/invoices - List invoices (Admin only)",
+          "GET /billing/invoices/:id - Get invoice details (Admin only)",
+          "GET /billing/invoices/:id/pdf - Download PDF (Admin only)"
+        ]
+      },
+      {
+        "name": "WebhooksController",
+        "path": "apps/api/src/webhooks/webhooks.controller.ts",
+        "endpoints": [
+          "POST /webhooks/stripe - Handle Stripe events (unauthenticated, signature-verified)"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "BillingService",
+        "path": "apps/api/src/billing/billing.service.ts",
+        "methods": [
+          "getSubscription(organizationId) - Get current subscription with status",
+          "getPlans() - Return plan definitions with limits",
+          "upgradePlan(organizationId, newPlan) - Create Stripe subscription or update",
+          "downgradePlan(organizationId, newPlan) - Update Stripe subscription",
+          "cancelSubscription(organizationId) - Cancel at period end",
+          "getCurrentUsage(organizationId) - Count executions this billing period",
+          "checkUsageLimit(organizationId) - Validate execution against limits",
+          "getConcurrentExecutions(organizationId) - Count running executions",
+          "addPaymentMethod(organizationId, paymentMethodId) - Attach to Stripe customer",
+          "listPaymentMethods(organizationId) - List from Stripe",
+          "updatePaymentMethod(organizationId, paymentMethodId) - Set as default",
+          "removePaymentMethod(organizationId, paymentMethodId) - Detach from Stripe",
+          "listInvoices(organizationId) - Fetch from Stripe or database",
+          "getInvoice(organizationId, invoiceId) - Get invoice details",
+          "downloadInvoicePdf(invoiceId) - Get PDF URL from Stripe"
+        ]
+      },
+      {
+        "name": "StripeService",
+        "path": "apps/api/src/billing/stripe.service.ts",
+        "methods": [
+          "createCustomer(organizationId, email) - Create Stripe customer",
+          "createSubscription(customerId, priceId) - Create subscription",
+          "updateSubscription(subscriptionId, priceId) - Update subscription",
+          "cancelSubscription(subscriptionId) - Cancel subscription",
+          "attachPaymentMethod(customerId, paymentMethodId) - Attach payment method",
+          "detachPaymentMethod(paymentMethodId) - Detach payment method",
+          "listPaymentMethods(customerId) - List payment methods",
+          "setDefaultPaymentMethod(customerId, paymentMethodId) - Set default",
+          "listInvoices(customerId) - List invoices",
+          "getInvoice(invoiceId) - Get invoice",
+          "getInvoicePdf(invoiceId) - Get PDF URL",
+          "verifyWebhookSignature(payload, signature) - Verify webhook",
+          "constructEvent(payload, signature) - Construct Stripe event"
+        ]
+      },
+      {
+        "name": "WebhooksService",
+        "path": "apps/api/src/webhooks/webhooks.service.ts",
+        "methods": [
+          "handleSubscriptionCreated(event) - Update organization subscription status",
+          "handleSubscriptionUpdated(event) - Update subscription status and plan",
+          "handleSubscriptionDeleted(event) - Mark subscription as canceled",
+          "handlePaymentSucceeded(event) - Update payment status",
+          "handlePaymentFailed(event) - Update payment status, notify admin",
+          "handleInvoiceCreated(event) - Store invoice in database",
+          "handleInvoicePaid(event) - Update invoice status",
+          "handleInvoicePaymentFailed(event) - Update invoice status, notify admin"
+        ]
+      },
+      {
+        "name": "UsageLimitGuard",
+        "path": "apps/api/src/billing/guards/usage-limit.guard.ts",
+        "methods": ["canActivate(context) - Check usage limits before execution"]
+      }
+    ],
+    "dtos": [
+      {
+        "name": "SubscriptionDto",
+        "fields": [
+          "plan",
+          "status",
+          "currentPeriodStart",
+          "currentPeriodEnd",
+          "cancelAtPeriodEnd",
+          "trialEnd"
+        ]
+      },
+      {
+        "name": "PlanDto",
+        "fields": [
+          "name",
+          "displayName",
+          "price",
+          "currency",
+          "interval",
+          "features",
+          "limits (executionsPerMonth, concurrentExecutions)"
+        ]
+      },
+      {
+        "name": "UsageDto",
+        "fields": [
+          "executionsUsed",
+          "executionsLimit",
+          "concurrentExecutions",
+          "concurrentLimit",
+          "usagePercentage",
+          "billingPeriodStart",
+          "billingPeriodEnd"
+        ]
+      },
+      {
+        "name": "UpgradePlanDto",
+        "fields": ["plan (enum)", "paymentMethodId (optional)"]
+      },
+      {
+        "name": "DowngradePlanDto",
+        "fields": ["plan (enum)"]
+      },
+      {
+        "name": "AddPaymentMethodDto",
+        "fields": ["paymentMethodId", "setAsDefault"]
+      },
+      {
+        "name": "PaymentMethodDto",
+        "fields": ["id", "type", "card (last4, brand, expMonth, expYear)", "isDefault"]
+      },
+      {
+        "name": "InvoiceDto",
+        "fields": [
+          "id",
+          "number",
+          "status",
+          "amountDue",
+          "amountPaid",
+          "currency",
+          "created",
+          "dueDate",
+          "pdfUrl",
+          "hostedInvoiceUrl"
+        ]
+      },
+      {
+        "name": "BillingAddressDto",
+        "fields": ["line1", "line2", "city", "state", "postalCode", "country"]
+      }
+    ],
+    "guards_or_interceptors": [
+      {
+        "name": "UsageLimitGuard",
+        "type": "guard",
+        "purpose": "Enforce execution limits before agent execution",
+        "applied_to": "AgentController.executeAgent()"
+      },
+      {
+        "name": "StripeWebhookGuard",
+        "type": "guard",
+        "purpose": "Verify Stripe webhook signature",
+        "applied_to": "WebhooksController.handleStripeWebhook()"
+      }
+    ],
+    "db_changes": [
+      {
+        "model": "Organization",
+        "changes": [
+          "Add stripeCustomerId (String, unique, nullable)",
+          "Add stripeSubscriptionId (String, unique, nullable)",
+          "Add subscriptionStatus (enum: active, trialing, past_due, canceled, incomplete, incomplete_expired)",
+          "Add currentPeriodStart (DateTime, nullable)",
+          "Add currentPeriodEnd (DateTime, nullable)",
+          "Add cancelAtPeriodEnd (Boolean, default: false)",
+          "Add trialEnd (DateTime, nullable)"
+        ]
+      },
+      {
+        "model": "PaymentMethod (NEW)",
+        "fields": [
+          "id (uuid)",
+          "organizationId (String, foreign key)",
+          "stripePaymentMethodId (String, unique)",
+          "type (String, e.g. 'card')",
+          "last4 (String)",
+          "brand (String)",
+          "expMonth (Int)",
+          "expYear (Int)",
+          "isDefault (Boolean)",
+          "createdAt (DateTime)",
+          "updatedAt (DateTime)"
+        ],
+        "relations": ["organization (Organization)"],
+        "indexes": ["organizationId", "stripePaymentMethodId"]
+      },
+      {
+        "model": "Invoice (NEW)",
+        "fields": [
+          "id (uuid)",
+          "organizationId (String, foreign key)",
+          "stripeInvoiceId (String, unique)",
+          "number (String, nullable)",
+          "status (enum: draft, open, paid, void, uncollectible)",
+          "amountDue (Int, cents)",
+          "amountPaid (Int, cents)",
+          "currency (String)",
+          "created (DateTime)",
+          "dueDate (DateTime, nullable)",
+          "pdfUrl (String, nullable)",
+          "hostedInvoiceUrl (String, nullable)",
+          "createdAt (DateTime)",
+          "updatedAt (DateTime)"
+        ],
+        "relations": ["organization (Organization)"],
+        "indexes": ["organizationId", "stripeInvoiceId", "status", "created"]
+      },
+      {
+        "model": "PlanLimit (NEW or config)",
+        "fields": [
+          "plan (enum: FREE, BASIC, PREMIUM, ENTERPRISE)",
+          "executionsPerMonth (Int)",
+          "concurrentExecutions (Int)",
+          "price (Int, cents)",
+          "currency (String)",
+          "interval (enum: month, year)",
+          "stripePriceId (String)"
+        ],
+        "note": "Can be hardcoded in service or stored in database"
+      }
+    ],
+    "async_jobs": [
+      {
+        "name": "SyncStripeSubscriptions",
+        "schedule": "daily",
+        "purpose": "Sync subscription statuses from Stripe to ensure consistency"
+      },
+      {
+        "name": "CheckUsageLimits",
+        "schedule": "hourly",
+        "purpose": "Proactively check organizations nearing limits and send notifications"
+      },
+      {
+        "name": "ResetMonthlyUsage",
+        "schedule": "monthly (1st of month)",
+        "purpose": "Reset usage counters for monthly plans (if not using billing period)"
+      }
+    ],
+    "edge_cases": [
+      "Organization without Stripe customer - create on first subscription",
+      "Downgrade with active executions - allow but warn",
+      "Cancel subscription - continue until period end, then downgrade to FREE",
+      "Payment failure - mark subscription as past_due, allow grace period",
+      "Concurrent execution limit - track running executions, block new if at limit",
+      "Usage limit reached mid-execution - allow current execution to complete",
+      "Webhook replay attacks - use Stripe idempotency, store processed event IDs",
+      "Webhook signature verification failure - reject with 401",
+      "Plan change during billing period - prorate charges via Stripe",
+      "Multiple admins changing subscription - use optimistic locking or Stripe as source of truth",
+      "Invoice PDF not available immediately - poll Stripe or use webhook",
+      "Payment method removal when it's the only method - prevent if active subscription",
+      "Subscription in trial - allow full access, enforce limits after trial ends",
+      "Organization deleted with active subscription - cancel subscription in Stripe",
+      "Execution count aggregation - use AgentExecution.createdAt within billing period",
+      "Concurrent execution tracking - count AgentExecution with status IN_PROGRESS or RUNNING"
+    ],
+    "priority": "MVP"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "figma_page": "Analytics & Audit Logs",
+  "required_capabilities": [
+    "Show total executions count",
+    "Show executions over time (daily/weekly)",
+    "Show success vs error rate",
+    "Show average execution duration",
+    "Filter analytics by date range, agent type, execution status",
+    "Show top agents by usage",
+    "Show recent executions summary",
+    "Show error trends",
+    "List audit log entries for organization",
+    "Filter audit logs by user, action type, resource type, date range",
+    "View details of single audit log entry",
+    "Ensure audit logs are immutable",
+    "Restrict audit log access (Admin only)"
+  ],
+  "existing_apis_used": [
+    "GET /analytics/summary - Provides total executions, success/failure counts (PARTIAL)",
+    "GET /analytics/by-agent - Provides execution counts by agent type (PARTIAL)",
+    "GET /analytics/executions - Provides recent executions list (PARTIAL)"
+  ],
+  "missing_apis": [
+    "GET /analytics/executions-over-time - Time series data for executions (daily/weekly)",
+    "GET /analytics/success-rate - Success vs error rate with filtering",
+    "GET /analytics/average-duration - Average execution duration metrics",
+    "GET /analytics/top-agents - Top agents by usage with ranking",
+    "GET /analytics/error-trends - Error trends over time",
+    "GET /analytics/metrics - Comprehensive analytics with date range and filters",
+    "GET /audit-logs - List audit log entries with pagination and filters",
+    "GET /audit-logs/:id - Get single audit log entry details",
+    "AuditLog database model - No audit log table exists",
+    "Audit logging interceptor - No automatic audit trail creation"
+  ],
+  "implementation_plan": {
+    "controllers": [
+      "AnalyticsController - Extend with new endpoints for time series, duration, error trends",
+      "AuditLogsController - New controller for audit log management (Admin only)"
+    ],
+    "services": [
+      "AnalyticsService - Add methods: getExecutionsOverTime(), getSuccessRate(), getAverageDuration(), getTopAgents(), getErrorTrends(), getMetrics()",
+      "AuditLogsService - New service for audit log queries with filtering and pagination"
+    ],
+    "dtos": [
+      "GetAnalyticsQueryDto - Date range, agent type, status filters",
+      "ExecutionsOverTimeDto - Time series response structure",
+      "SuccessRateDto - Success/error rate response",
+      "AverageDurationDto - Duration metrics response",
+      "TopAgentsDto - Agent ranking response",
+      "ErrorTrendsDto - Error trends response",
+      "GetAuditLogsQueryDto - User, action type, resource type, date range filters",
+      "AuditLogDto - Audit log entry response",
+      "AuditLogDetailDto - Detailed audit log response"
+    ],
+    "guards_or_interceptors": [
+      "AuditLogInterceptor - Global interceptor to automatically log all mutations (POST, PUT, PATCH, DELETE)",
+      "AdminOnlyGuard - Ensure only ADMIN can access audit logs (already exists as RolesGuard)"
+    ],
+    "db_changes": [
+      "Create AuditLog model with fields: id, organizationId, userId, action (CREATE, UPDATE, DELETE, EXECUTE), resourceType (AGENT, DATASOURCE, CHANNEL, EXECUTION), resourceId, metadata (JSON), ipAddress, userAgent, createdAt",
+      "Add indexes on organizationId, userId, action, resourceType, createdAt for efficient filtering",
+      "Add createdAt index on AgentExecution for time series queries"
+    ],
+    "async_jobs": [
+      "Optional: Archive old audit logs (>90 days) to cold storage",
+      "Optional: Pre-aggregate analytics metrics for faster queries (materialized views or cron job)"
+    ],
+    "edge_cases": [
+      "Handle organizations with no executions (return zeros, not errors)",
+      "Handle date ranges with no data (return empty arrays)",
+      "Prevent audit log tampering (no update/delete endpoints)",
+      "Handle timezone differences in time series aggregation",
+      "Limit audit log retention based on plan (FREE: 30 days, PREMIUM: 90 days, ENTERPRISE: unlimited)",
+      "Handle large result sets with cursor-based pagination for audit logs",
+      "Sanitize sensitive data in audit log metadata (no passwords, tokens)",
+      "Handle concurrent writes to audit logs (use database transactions)"
+    ],
+    "priority": "MVP"
+  }
+}

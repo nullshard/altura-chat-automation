@@ -1,0 +1,29 @@
+{
+  "name": "@repo/drizzle",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "db:seed": "tsx src/seed.ts",
+    "db:reset": "tsx src/reset.ts",
+    "db:fix-migrations": "tsx src/fix-migrations.ts",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.38.0",
+    "pg": "^8.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.3.1",
+    "@types/pg": "^8.16.0",
+    "drizzle-kit": "^0.30.0",
+    "tsx": "^4.7.1",
+    "typescript": "^5.1.3"
+  }
+}

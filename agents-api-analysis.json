@@ -1,0 +1,303 @@
+{
+  "figma_page": "Agents",
+  "required_capabilities": [
+    "List available agents for the organization",
+    "View agent details and configuration",
+    "Create and update agent configuration",
+    "Enable/disable an agent",
+    "Configure agent prompt/system instructions",
+    "Attach tools to an agent",
+    "Attach data sources to an agent",
+    "Attach channels to an agent",
+    "Trigger agent execution (chat or form-based)",
+    "Stream or retrieve agent responses",
+    "View execution history per agent",
+    "View execution status (pending, running, success, error)",
+    "Retry failed executions",
+    "Cancel running executions",
+    "View execution inputs and outputs",
+    "Enforce subscription and usage limits per execution"
+  ],
+  "existing_apis_used": [
+    {
+      "endpoint": "GET /agents",
+      "purpose": "List all configured agents for the organization",
+      "coverage": "PARTIAL - Returns counts only, missing detailed datasource/channel info, missing prompt/tools config"
+    },
+    {
+      "endpoint": "POST /agents",
+      "purpose": "Create/configure an agent",
+      "coverage": "PARTIAL - Supports datasources and channels, missing prompt and tools configuration"
+    },
+    {
+      "endpoint": "PUT /agents/:agentType",
+      "purpose": "Update agent configuration",
+      "coverage": "PARTIAL - Can update datasources/channels, missing prompt and tools updates"
+    },
+    {
+      "endpoint": "PATCH /agents/:agentType/toggle",
+      "purpose": "Enable/disable an agent",
+      "coverage": "COMPLETE"
+    },
+    {
+      "endpoint": "POST /agents/execute",
+      "purpose": "Trigger agent execution",
+      "coverage": "PARTIAL - Executes agent but no streaming support, no execution tracking beyond basic logging"
+    }
+  ],
+  "missing_apis": [
+    {
+      "capability": "View agent details with full configuration",
+      "reason": "GET /agents only returns summary with counts, not detailed datasources, channels, prompt, or tools"
+    },
+    {
+      "capability": "Configure agent prompt/system instructions",
+      "reason": "AgentConfig model has no prompt/systemInstructions field, no API to set it"
+    },
+    {
+      "capability": "Attach tools to an agent",
+      "reason": "No AgentTool model, no tools field in AgentConfig, no API endpoints for tool management"
+    },
+    {
+      "capability": "Stream agent responses",
+      "reason": "POST /agents/execute returns synchronous response only, no SSE or WebSocket support"
+    },
+    {
+      "capability": "View execution history per agent",
+      "reason": "No GET /agents/:agentType/executions or GET /executions?agentType=X endpoint"
+    },
+    {
+      "capability": "View execution status details",
+      "reason": "AgentExecution model only has SUCCESS/FAILURE status, missing PENDING/RUNNING/ERROR states, no input/output storage"
+    },
+    {
+      "capability": "Retry failed executions",
+      "reason": "No POST /executions/:id/retry endpoint"
+    },
+    {
+      "capability": "Cancel running executions",
+      "reason": "No DELETE /executions/:id or POST /executions/:id/cancel endpoint"
+    },
+    {
+      "capability": "View execution inputs and outputs",
+      "reason": "AgentExecution model has no input/output/error fields, no GET /executions/:id/details endpoint"
+    }
+  ],
+  "implementation_plan": {
+    "controllers": [
+      {
+        "name": "AgentConfigController",
+        "changes": [
+          "Add GET /agents/:agentType endpoint to return full agent details with datasources, channels, prompt, tools",
+          "Update POST /agents to accept prompt and toolIds",
+          "Update PUT /agents/:agentType to accept prompt and toolIds",
+          "Add POST /agents/:agentType/tools endpoint to attach tools",
+          "Add DELETE /agents/:agentType/tools/:toolId endpoint to detach tools"
+        ]
+      },
+      {
+        "name": "AgentController",
+        "changes": [
+          "Rename POST /agents/execute to POST /executions for clarity",
+          "Add GET /executions endpoint to list execution history with filters (agentType, status, dateRange)",
+          "Add GET /executions/:id endpoint to get execution details (input, output, error, status)",
+          "Add POST /executions/:id/retry endpoint to retry failed executions",
+          "Add POST /executions/:id/cancel endpoint to cancel running executions",
+          "Add GET /executions/stream/:id endpoint for SSE-based streaming (optional for MVP)"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "name": "AgentConfigService",
+        "changes": [
+          "Add findOne(organizationId, agentType) method to return full agent config with relations",
+          "Update create() to accept prompt and toolIds",
+          "Update update() to accept prompt and toolIds",
+          "Add validateTools() private method for tenant isolation",
+          "Add attachTool() and detachTool() methods"
+        ]
+      },
+      {
+        "name": "AgentService",
+        "changes": [
+          "Rename executeAgent() to createExecution() for clarity",
+          "Update to store input payload in AgentExecution before execution",
+          "Update to store output/error in AgentExecution after execution",
+          "Add getExecutions() method with pagination and filters",
+          "Add getExecutionById() method to retrieve full execution details",
+          "Add retryExecution() method to re-execute failed runs",
+          "Add cancelExecution() method to abort running executions (if n8n supports it)",
+          "Update status tracking to use PENDING, RUNNING, SUCCESS, ERROR, CANCELLED states"
+        ]
+      }
+    ],
+    "dtos": [
+      {
+        "name": "CreateAgentConfigDto",
+        "changes": ["Add prompt?: string field", "Add toolIds?: string[] field"]
+      },
+      {
+        "name": "UpdateAgentConfigDto",
+        "changes": ["Add prompt?: string field", "Add toolIds?: string[] field"]
+      },
+      {
+        "name": "AgentDetailDto (NEW)",
+        "fields": [
+          "agentType",
+          "name",
+          "description",
+          "prompt",
+          "isActive",
+          "dataSources: { id, name, type }[]",
+          "channels: { id, name, type }[]",
+          "tools: { id, name, type }[]",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      {
+        "name": "ExecutionListDto (NEW)",
+        "fields": ["id", "agentType", "status", "createdAt", "duration?"]
+      },
+      {
+        "name": "ExecutionDetailDto (NEW)",
+        "fields": [
+          "id",
+          "agentType",
+          "status",
+          "input",
+          "output",
+          "error",
+          "createdAt",
+          "completedAt",
+          "duration"
+        ]
+      },
+      {
+        "name": "GetExecutionsQueryDto (NEW)",
+        "fields": [
+          "agentType?: AgentType",
+          "status?: ExecutionStatus",
+          "startDate?: Date",
+          "endDate?: Date",
+          "page?: number",
+          "limit?: number"
+        ]
+      },
+      {
+        "name": "AttachToolDto (NEW)",
+        "fields": ["toolId: string"]
+      }
+    ],
+    "guards_or_interceptors": [
+      {
+        "name": "ExecutionOwnershipGuard (NEW)",
+        "purpose": "Ensure user can only access executions from their organization"
+      }
+    ],
+    "db_changes": [
+      {
+        "model": "AgentConfig",
+        "changes": [
+          "Add prompt: String? field for system instructions",
+          "Add tools relation to AgentTool join table"
+        ]
+      },
+      {
+        "model": "AgentExecution",
+        "changes": [
+          "Change status from String to ExecutionStatus enum (PENDING, RUNNING, SUCCESS, ERROR, CANCELLED)",
+          "Add input: String field (JSON stringified)",
+          "Add output: String? field (JSON stringified)",
+          "Add error: String? field",
+          "Add startedAt: DateTime? field",
+          "Add completedAt: DateTime? field",
+          "Add agentConfigId: String? field to link to specific config snapshot"
+        ]
+      },
+      {
+        "model": "AgentTool (NEW)",
+        "fields": [
+          "id: String @id @default(uuid())",
+          "agentConfigId: String",
+          "toolId: String",
+          "agentConfig: AgentConfig @relation",
+          "tool: Tool @relation",
+          "@@unique([agentConfigId, toolId])"
+        ]
+      },
+      {
+        "model": "Tool (NEW)",
+        "fields": [
+          "id: String @id @default(uuid())",
+          "organizationId: String",
+          "name: String",
+          "type: ToolType enum (CALCULATOR, WEB_SEARCH, CODE_INTERPRETER, CUSTOM_API)",
+          "config: String (encrypted JSON)",
+          "isActive: Boolean @default(true)",
+          "createdAt: DateTime @default(now())",
+          "updatedAt: DateTime @updatedAt",
+          "organization: Organization @relation",
+          "agentTools: AgentTool[]",
+          "@@index([organizationId])"
+        ]
+      },
+      {
+        "enum": "ExecutionStatus (NEW)",
+        "values": ["PENDING", "RUNNING", "SUCCESS", "ERROR", "CANCELLED"]
+      },
+      {
+        "enum": "ToolType (NEW)",
+        "values": ["CALCULATOR", "WEB_SEARCH", "CODE_INTERPRETER", "CUSTOM_API"]
+      }
+    ],
+    "async_jobs": [
+      {
+        "name": "ExecutionTimeoutJob",
+        "purpose": "Mark executions as ERROR if they exceed 5 minutes without completion",
+        "priority": "Phase-2"
+      },
+      {
+        "name": "ExecutionCleanupJob",
+        "purpose": "Archive or delete old execution logs after 90 days",
+        "priority": "Phase-2"
+      }
+    ],
+    "edge_cases": [
+      {
+        "case": "Agent execution while agent is disabled (isActive=false)",
+        "handling": "Return 400 Bad Request with message 'Agent is currently disabled'"
+      },
+      {
+        "case": "Retry execution that is not in ERROR or CANCELLED state",
+        "handling": "Return 400 Bad Request with message 'Only failed or cancelled executions can be retried'"
+      },
+      {
+        "case": "Cancel execution that is already completed",
+        "handling": "Return 400 Bad Request with message 'Cannot cancel completed execution'"
+      },
+      {
+        "case": "Attach tool that doesn't belong to organization",
+        "handling": "Return 400 Bad Request with message 'Tool not found or does not belong to your organization'"
+      },
+      {
+        "case": "View execution from different organization",
+        "handling": "Return 404 Not Found (do not reveal existence)"
+      },
+      {
+        "case": "Concurrent execution limit exceeded",
+        "handling": "Return 429 Too Many Requests with message 'Maximum concurrent executions reached for your plan'"
+      },
+      {
+        "case": "n8n webhook timeout or failure",
+        "handling": "Mark execution as ERROR, store error message, allow retry"
+      },
+      {
+        "case": "Input/output payload exceeds size limit (e.g. 1MB)",
+        "handling": "Return 413 Payload Too Large or truncate with warning"
+      }
+    ],
+    "priority": "MVP"
+  }
+}
